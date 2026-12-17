@@ -539,7 +539,9 @@ public class Controller implements AsyncProcessor {
 
         MotionEvent event = MotionEvent.obtain(downTime, eventTime, action, 1, pointerProperties, pointerCoords, 0, buttons, 1f, 1f,
                 DEFAULT_DEVICE_ID, 0, InputDevice.SOURCE_TOUCHSCREEN, 0);
-        return Device.injectEvent(event, displayId, Device.INJECT_MODE_ASYNC);
+        // Ack the gesture only after Android finishes processing its final UP.
+        int injectMode = action == MotionEvent.ACTION_UP ? Device.INJECT_MODE_WAIT_FOR_FINISH : Device.INJECT_MODE_ASYNC;
+        return Device.injectEvent(event, displayId, injectMode);
     }
 
     private InjectResult injectKeycode(int keyCode, String action) {
